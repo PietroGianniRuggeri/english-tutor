@@ -163,6 +163,7 @@ export default function EnglishTutor() {
                     structureAnalysis={msg.structureAnalysis}
                     verbTense={msg.verbTense}
                     grammarFormula={msg.grammarFormula}
+                    apiKey={apiKey}
                   />
                 )}
               </div>

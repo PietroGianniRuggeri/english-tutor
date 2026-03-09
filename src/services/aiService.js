@@ -59,10 +59,16 @@ apiClient.interceptors.response.use(
 export async function fetchAIResponse(apiKey, practiceTopic, messages, scoreHistory) {
     const apiUrl = import.meta.env.VITE_API_URL || 'https://api.groq.com/openai/v1/chat/completions';
 
-    const apiMessages = messages.map(msg => ({
-        role: msg.role === 'assistant' ? 'assistant' : 'user',
-        content: msg.content
-    }));
+    const apiMessages = messages.map(msg => {
+        let content = msg.content;
+        if (msg.role === 'assistant' && msg.feedback && msg.feedback !== "null") {
+            content += `\n\n[System Note: In this turn, you also provided this feedback to the user: "${msg.feedback}". The correction was: "${msg.correction}".]`;
+        }
+        return {
+            role: msg.role === 'assistant' ? 'assistant' : 'user',
+            content: content
+        };
+    });
 
     let currentSystemPrompt = SYSTEM_PROMPT;
 
@@ -121,5 +127,42 @@ export async function fetchAIResponse(apiKey, practiceTopic, messages, scoreHist
         }
     } catch (error) {
         throw new Error(`API Error: ${error.message}`);
+    }
+}
+
+/**
+ * Service to handle isolated chat for clarifying grammatical feedback
+ */
+export async function fetchFeedbackClarification(apiKey, feedbackContext, chatHistory) {
+    const apiUrl = import.meta.env.VITE_API_URL || 'https://api.groq.com/openai/v1/chat/completions';
+
+    const systemPrompt = `Eres un tutor de inglés experto en gramática enfocado en estudiantes hispanohablantes (nivel A1-A2).
+El estudiante acaba de cometer un error, y tú le diste este feedback:
+"${feedbackContext.feedback}" (sobre la corrección: "${feedbackContext.correction}").
+
+Tu objetivo AHORA ÚNICAMENTE es responder a sus preguntas sobre ESTE feedback específico de forma amable, clara y breve, EN ESPAÑOL. No le pidas que siga hablando en inglés, solo resuelve su duda gramatical. Usa saltos de línea y viñetas para estructurar tu respuesta de forma que sea muy fácil y agradable de leer.`;
+
+    const apiMessages = chatHistory.map(msg => ({
+        role: msg.role === 'assistant' ? 'assistant' : 'user',
+        content: msg.content
+    }));
+
+    try {
+        const response = await apiClient.post(apiUrl, {
+            model: "llama-3.3-70b-versatile",
+            messages: [
+                { role: "system", content: systemPrompt },
+                ...apiMessages
+            ]
+        }, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+            }
+        });
+
+        return response.data.choices[0].message.content;
+    } catch (error) {
+        throw new Error(`Clarification API Error: ${error.message}`);
     }
 }
