@@ -153,6 +153,7 @@ export default function EnglishTutor() {
                   content={msg.content}
                   isSpeaking={isSpeaking}
                   isLatestAssistantMessage={msg.role === 'assistant' && idx === messages.length - 1}
+                  onReplay={() => speak(msg.content)}
                 />
 
                 {msg.role === 'assistant' && msg.feedback && msg.feedback !== "null" && (

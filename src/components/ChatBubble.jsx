@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ChatBubble({ role, content, isSpeaking, isLatestAssistantMessage }) {
+export default function ChatBubble({ role, content, isSpeaking, isLatestAssistantMessage, onReplay }) {
     return (
         <div className={`flex w-full ${role === 'user' ? 'justify-end' : 'justify-start'} mb-6 items-end gap-3`}>
             {/* Assistant Avatar */}
@@ -21,6 +21,24 @@ export default function ChatBubble({ role, content, isSpeaking, isLatestAssistan
                         <div className="w-1.5 h-4 bg-purple-400 animate-bounce rounded-full" style={{ animationDelay: '0ms' }}></div>
                         <div className="w-1.5 h-6 bg-purple-400 animate-bounce rounded-full" style={{ animationDelay: '150ms' }}></div>
                         <div className="w-1.5 h-3 bg-purple-400 animate-bounce rounded-full" style={{ animationDelay: '300ms' }}></div>
+                    </div>
+                )}
+
+                {role === 'assistant' && (!isLatestAssistantMessage || !isSpeaking) && (
+                    <div className="mt-3 flex justify-end">
+                        <button
+                            onClick={onReplay}
+                            className="flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-white transition-colors p-1.5 hover:bg-white/10 rounded-lg"
+                            title="Reproducir de nuevo"
+                            type="button"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                            </svg>
+                            Reproducir
+                        </button>
                     </div>
                 )}
             </div>
